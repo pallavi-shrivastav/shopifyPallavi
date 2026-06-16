@@ -13,10 +13,9 @@ class DashboardController extends Controller
     {
         $query = Product::query();
 
-        if(request('search'))
-        {
-            $query->where('title','like','%'.request('search').'%')
-                ->orWhere('sku','like','%'.request('search').'%');
+        if (request('search')) {
+            $query->where('title', 'like', '%' . request('search') . '%')
+                ->orWhere('sku', 'like', '%' . request('search') . '%');
         }
 
         $products = $query->latest()->paginate(10);
@@ -34,14 +33,13 @@ class DashboardController extends Controller
 
                 if (preg_match('/\[(.*?)\]\s(\w+)\.(\w+):\s(.*)/', $line, $match)) {
 
-                        $logs[] = [
-                            'date' => $match[1] ?? null,
-                            'level' => $match[3] ?? 'INFO',
-                            'message' => is_string($match[4])
-                                ? $match[4]
-                                : json_encode($match[4]),
-                        ];
-
+                    $logs[] = [
+                        'date' => $match[1] ?? null,
+                        'level' => $match[3] ?? 'INFO',
+                        'message' => is_string($match[4])
+                            ? $match[4]
+                            : json_encode($match[4]),
+                    ];
                 } else {
 
                     // continuation lines (very important for exceptions)
@@ -57,9 +55,9 @@ class DashboardController extends Controller
         return view('dashboard', [
             'products' => $products,
             'uploads' => Upload::count(),
-            'success' => Product::where('status','success')->count(),
+            'success' => Product::where('status', 'success')->count(),
             'pending' => Product::where('status', 'pending')->count(),
-            'failed' => Product::where('status','failed')->count(),
+            'failed' => Product::where('status', 'failed')->count(),
             'errorLogs' => ErrorLog::latest()->take(20)->get(),
             'logs' => $logs,
             'uploadHistory' => Upload::latest()->take(20)->get(),

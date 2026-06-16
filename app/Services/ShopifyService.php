@@ -4,6 +4,8 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+
 
 class ShopifyService
 {
@@ -22,19 +24,21 @@ class ShopifyService
     $this->endpoint = "https://{$this->domain}/admin/api/2025-01/graphql.json";
 }
 
-   private function request($query, $variables = [])
+    private function request($query, $variables = null)
     {
+        $payload = [
+            'query' => $query,
+        ];
+
+        // ONLY add variables if not empty array
+        if (!empty($variables) && is_array($variables)) {
+            $payload['variables'] = $variables;
+        }
+
         $response = Http::withHeaders([
             'X-Shopify-Access-Token' => $this->token,
             'Content-Type' => 'application/json',
-        ])
-        ->timeout(120)
-        ->connectTimeout(30)
-        ->retry(3, 200)
-        ->post($this->endpoint, [
-            'query' => $query,
-            'variables' => $variables,
-        ]);
+        ])->post($this->endpoint, $payload);
 
         return $response->json();
     }
@@ -92,12 +96,18 @@ GQL;
 
     public function syncProduct($product)
     {
-        // 1. Find product in Shopify by SKU
+        // 1. SEARCH BY SKU
         $existingId = $this->findProductBySku($product->sku);
 
-        if ($existingId) {
 
-            // store latest ID in DB
+        Log::info('SKU SEARCH', [
+            'sku' => $product->sku,
+            'existingId' => $existingId
+        ]);
+
+        // 2. IF EXISTS → UPDATE
+        if (!empty($existingId)) {
+
             $product->update([
                 'shopify_product_id' => $existingId
             ]);
@@ -105,8 +115,20 @@ GQL;
             return $this->updateProduct($product);
         }
 
-        return $this->createProduct($product);
+        // 3. ELSE → CREATE
+        $response = $this->createProduct($product);
+
+        $shopifyId = data_get($response, 'data.productCreate.product.id');
+
+        if ($shopifyId) {
+            $product->update([
+                'shopify_product_id' => $shopifyId
+            ]);
+        }
+
+        return $response;
     }
+    
     public function findProductBySku($sku)
     {
         $query = <<<GQL
@@ -115,6 +137,7 @@ GQL;
         edges {
         node {
             id
+            sku
             product {
             id
             }
@@ -125,10 +148,29 @@ GQL;
     GQL;
 
         $response = $this->request($query);
-
+        dd($response);
         return data_get(
             $response,
             'data.productVariants.edges.0.node.product.id'
         );
+    }
+
+    public function findProductByTitle($title)
+    {
+        $query = <<<GQL
+    {
+    products(first: 5, query: "$title") {
+        edges {
+        node {
+            id
+            title
+        }
+        }
+    }
+    }
+    GQL;
+
+        $response = $this->request($query);
+
     }
 }

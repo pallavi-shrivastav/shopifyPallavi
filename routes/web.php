@@ -44,3 +44,5 @@ Route::get('/shopify/graphql', [ShopifyGraphQLController::class, 'index'])
 
 Route::post('/shopify/graphql/import', [ShopifyGraphQLController::class, 'import'])
     ->name('shopify.graphql.import');
+
+    Route::get('/dashboard/shopify-products', [DashboardController::class, 'getShopifyProducts']);

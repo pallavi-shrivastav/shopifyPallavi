@@ -13,6 +13,7 @@ use Illuminate\Queue\SerializesModels;
 use App\Models\ErrorLog;
 use Illuminate\Support\Facades\Log;
 use App\Models\Notification;
+use Illuminate\Support\Facades\DB;
 
 class ProcessCsvImportJob implements ShouldQueue
 {
@@ -40,12 +41,15 @@ class ProcessCsvImportJob implements ShouldQueue
         $products = Product::where('upload_id', $upload->id)
             ->whereIn('status', ['pending', 'failed'])
             ->get();
-
         foreach ($products as $product) {
 
             try {
 
-                // 👉 Call Shopify API
+                            Log::info('Shopify Product ID BEFORE SYNC', [
+    'shopify_product_id' => $product->shopify_product_id
+]);
+
+                //  Call Shopify API
                 $response = $shopify->syncProduct($product);
 
                 Log::info('Shopify Raw Response', [
@@ -53,12 +57,14 @@ class ProcessCsvImportJob implements ShouldQueue
                     'response' => $response
                 ]);
 
-                // ❌ Guard: invalid response
+                //  Guard: invalid response
                 if (!$response || !is_array($response)) {
                     throw new \Exception("Invalid Shopify response");
                 }
 
-                // 👉 Extract user errors (create/update safe)
+
+
+                //  Extract user errors (create/update safe)
                 $userErrors =
                     data_get($response, 'data.productCreate.userErrors')
                     ?? data_get($response, 'data.productUpdate.userErrors')
