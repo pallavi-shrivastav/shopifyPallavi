@@ -1,45 +1,39 @@
-# Shopify Product Import System
+# Shopify CSV Import System (Laravel 12)
 
-## Setup
+This project is a Laravel-based application that imports products from CSV files and syncs them to Shopify using GraphQL API.
+
+---
+
+## 🚀 Features
+
+- CSV product upload
+- Async processing using Laravel Jobs
+- Shopify GraphQL API integration
+- Create / Update product sync
+- Error logging system
+- Admin dashboard with product status
+
+---
+
+## 🧩 Tech Stack
+
+- Laravel 12
+- PHP 8.2
+- MySQL
+- Shopify GraphQL API
+- Bootstrap 5
+
+---
+
+## ⚙️ Setup Instructions
+
+```bash
+git clone https://github.com/your-repo.git
+cd your-project
 
 composer install
-
 cp .env.example .env
-
 php artisan key:generate
 
 php artisan migrate
-
-php artisan queue:work
-
 php artisan serve
-
-## Shopify Configuration
-
-SHOPIFY_TOKEN=
-
-SHOPIFY_URL=
-
-SHOPIFY_COLLECTION_ID=
-
-
-## Features
-
-- CSV Upload
-- Queue Processing
-- Shopify GraphQL Integration
-- Collection Assignment
-- Dashboard
-- Upload History
-- Error Logs
-- Product Search
-- Pagination
-
-## Workflow
-
-Upload CSV
-→ Queue Job
-→ Shopify Product Creation
-→ Collection Assignment
-→ Status Tracking
-→ Dashboard Monitoring
