@@ -28,8 +28,7 @@ This project is a Laravel-based application that imports products from CSV files
 ## ⚙️ Setup Instructions
 
 ```bash
-git clone https://github.com/your-repo.git
-cd your-project
+git clone https://github.com/pallavi-shrivastav/shopifyPallavi
 
 composer install
 cp .env.example .env
